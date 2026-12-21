@@ -26,9 +26,13 @@ jobs:
 
       - name: Get latest FFmpeg release info
         id: get_release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          response=$(curl -sS https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases)
+          response=$(curl -sS \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases)
           # ID-based path: https://api.github.com/repositories/292087234/releases
           echo "$response" | jq -e 'type == "array"' > /dev/null \
             || { echo "Unexpected API response:"; echo "$response"; exit 1; }
